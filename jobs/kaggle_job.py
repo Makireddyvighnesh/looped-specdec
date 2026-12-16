@@ -1,15 +1,19 @@
 """Run a command from this repo on a free Kaggle GPU, then download what it wrote.
 
 The Kaggle kernel (private) clones this repository at the current commit, so push first. It
-installs the pinned transformers, runs the command from the repo root, and keeps whatever the
-command writes under /kaggle/working/out. The outputs and the kernel log land in
-runs/kaggle/<name>/.
+installs the pinned transformers and runs the command from the repo root. Whatever the command
+writes under runs/ comes back, together with the kernel log, in runs/kaggle/<name>/.
+
+Give the command repo-relative paths (runs/...). Git Bash rewrites absolute POSIX paths such as
+/kaggle/working/... into Windows paths before they reach this script.
 
 Needs the Kaggle CLI, logged in (`kaggle auth login`, or a token in ~/.kaggle/access_token).
+Free accounts get "GPU T4 x2" (NvidiaTeslaT4). A request for another GPU may silently fall back
+to it, so check the first lines of the log.
 
 Usage:
     python jobs/kaggle_job.py --user <kaggle-username> --name loop-agreement -- \
-        python -m bench.loop_agreement --out /kaggle/working/out/agreement.json
+        python -m bench.loop_agreement --out runs/agreement.json
 """
 
 from __future__ import annotations
@@ -38,12 +42,14 @@ sh("pip install -q transformers=={transformers}")
 sh("git clone -q {repo} /kaggle/working/src")
 os.chdir("/kaggle/working/src")
 sh("git checkout -q {commit}")
-os.makedirs("/kaggle/working/out", exist_ok=True)
 try:
     sh({command!r})
 finally:
+    # Keep only what the command wrote under runs/ as the kernel's output.
+    if os.path.isdir("runs"):
+        shutil.copytree("runs", "/kaggle/working/runs", dirs_exist_ok=True)
     os.chdir("/kaggle/working")
-    shutil.rmtree("/kaggle/working/src", ignore_errors=True)  # keep only out/ as the kernel's output
+    shutil.rmtree("/kaggle/working/src", ignore_errors=True)
 """
 
 DONE = ("complete", "error", "cancel")
@@ -64,7 +70,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--user", default=os.environ.get("KAGGLE_USERNAME"), help="your Kaggle username")
     ap.add_argument("--name", required=True, help="short job name, e.g. loop-agreement")
-    ap.add_argument("--gpu", default="NvidiaL4", help="Kaggle machine shape, e.g. NvidiaL4 or NvidiaTeslaT4")
+    ap.add_argument("--gpu", default="NvidiaTeslaT4", help="Kaggle machine shape (NvidiaTeslaT4 is GPU T4 x2)")
     ap.add_argument("--transformers", default="5.19.0", help="version installed on the kernel")
     ap.add_argument("--poll", type=int, default=30, help="seconds between status checks")
     ap.add_argument("command", nargs=argparse.REMAINDER, help="-- then the command to run")
