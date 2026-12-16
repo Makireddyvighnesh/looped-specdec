@@ -23,6 +23,7 @@ packages = ["specdec"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # so tests can import bench/
 
 [tool.pyright]
 venvPath = "."

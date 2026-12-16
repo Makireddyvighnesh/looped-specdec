@@ -20,10 +20,13 @@ def check_same_vocab(a: PreTrainedTokenizerBase, b: PreTrainedTokenizerBase) -> 
         raise ValueError("draft and target tokenizers have different vocabularies")
 
 
-def chat_prompt_ids(tokenizer: PreTrainedTokenizerBase, text: str) -> torch.Tensor:
-    """One user turn, formatted with the model's chat template, as a 1-D LongTensor."""
+def chat_prompt_ids(tokenizer: PreTrainedTokenizerBase, text: str, **template_kwargs) -> torch.Tensor:
+    """One user turn, formatted with the model's chat template, as a 1-D LongTensor.
+
+    Extra keyword arguments go to the template, e.g. enable_thinking=False for Nanbeige.
+    """
     prompt = tokenizer.apply_chat_template(
-        [{"role": "user", "content": text}], add_generation_prompt=True, tokenize=False
+        [{"role": "user", "content": text}], add_generation_prompt=True, tokenize=False, **template_kwargs
     )
     assert isinstance(prompt, str)
     return tokenizer(prompt, add_special_tokens=False, return_tensors="pt").input_ids[0]

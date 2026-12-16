@@ -1,4 +1,5 @@
-"""Tiny random Llama models for fast, exact tests. Nothing is downloaded."""
+"""Tiny random models for fast, exact tests: Llama ones (nothing is downloaded) and looped
+Nanbeige ones (the model code, two small Python files, is downloaded once)."""
 
 from __future__ import annotations
 
@@ -66,6 +67,47 @@ def small_vocab_models() -> tuple[LlamaForCausalLM, LlamaForCausalLM]:
     At temperature 0.8 they agree on 50-75% of probability mass."""
     target = tiny_llama(vocab=6, seed=3, sharpness=5.0)
     return target, noisy_copy(target, noise=1.0, seed=4)
+
+
+@pytest.fixture(scope="session")
+def tiny_nanbeige():
+    """Factory for tiny random looped models, built from Nanbeige's own model code.
+
+    The first run downloads that code (two Python files, no weights). Models run in float64.
+    `layer_scale` multiplies every layer's output projections. Random layers barely move the
+    hidden state, so without it every loop predicts the same token and every draft is kept;
+    scaled up, loop 1 and the last loop often disagree. `sharpness` scales the logits.
+    """
+    from specdec.looped import nanbeige_classes
+
+    try:
+        config_cls, model_cls = nanbeige_classes()
+    except Exception as err:  # e.g. no network on the first run
+        pytest.skip(f"can't fetch the Nanbeige model code: {err}")
+
+    def make(*, vocab: int, loops: int, seed: int, layer_scale: float = 1.0, sharpness: float = 1.0):
+        torch.manual_seed(seed)
+        config = config_cls(
+            vocab_size=vocab,
+            hidden_size=32,
+            intermediate_size=64,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            head_dim=8,
+            num_loops=loops,
+            max_position_embeddings=256,
+            rope_theta=10000.0,
+        )
+        model = model_cls._from_config(config, attn_implementation="eager").double().eval()
+        with torch.no_grad():
+            for layer in model.model.layers:
+                layer.self_attn.o_proj.weight.mul_(layer_scale)
+                layer.mlp.down_proj.weight.mul_(layer_scale)
+            model.lm_head.weight.mul_(sharpness)
+        return model
+
+    return make
 
 
 @pytest.fixture(scope="session")
