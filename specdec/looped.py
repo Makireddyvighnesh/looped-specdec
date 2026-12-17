@@ -13,7 +13,17 @@ LoopSpec needs three things the Hugging Face forward pass doesn't offer, and `Lo
 - roll back each loop's KV cache separately.
 
 It wraps the Nanbeige model code (Nanbeige/Nanbeige4.3-3B, 22 layers x 2 loops), which is
-Llama-style: RMSNorm, grouped-query attention with rotary embeddings, SwiGLU MLP.
+Llama-style: RMSNorm, grouped-query attention with rotary embeddings, SwiGLU MLP. `InklingLM` in
+inkling.py offers the same interface for Inkling-2-Mini. That interface, used by loopspec.py:
+
+- `num_loops`, `device`, `new_caches()`
+- `prefill_logits(prompt_ids, caches)`: run the prompt; return the last prompt token's logits
+  after each loop (the last entry gives the first new token)
+- `start(token, pos, caches)`: the state of a new branch for `token` at `pos`, before any loop
+- `step(states, positions, loops, caches)`: one more loop for each row, in one batched pass
+- `readout(states, positions, depths, caches)`: next-token logits, [n, V], for rows that have
+  finished `depths` loops
+- `rollback(caches, keep)`: forget every position from `keep` on
 """
 
 from __future__ import annotations
@@ -25,6 +35,8 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor
 from transformers import DynamicCache
+
+from .cache import keep_first
 
 NANBEIGE_REPO = "Nanbeige/Nanbeige4.3-3B"
 # Pinned so the model code can't change under us.
@@ -103,10 +115,28 @@ class LoopedLM:
         """One token id -> [H]."""
         return self.embed(torch.tensor([token]))[0]
 
-    def readout(self, h: Tensor) -> Tensor:
+    def logits(self, h: Tensor) -> Tensor:
         """Next-token logits from hidden states taken after any loop (bf16/fp16 upcast to fp32)."""
         logits = self.lm_head(h)
         return logits.to(torch.promote_types(logits.dtype, torch.float32))
+
+    # The LoopSpec interface (see the module docstring) ---------------------------------------
+
+    def prefill_logits(self, prompt_ids: Tensor, caches: Sequence[DynamicCache]) -> list[Tensor]:
+        return [self.logits(h) for h in self.prefill(prompt_ids, caches)]
+
+    def start(self, token: int, pos: int, caches: Sequence[DynamicCache]) -> Tensor:
+        return self.embed_token(token)
+
+    def readout(self, states: Sequence[Tensor], positions=None, depths=None, caches=None) -> Tensor:
+        """The norm runs after every loop, so a readout is just the LM head, whatever the depth."""
+        return self.logits(torch.stack(list(states)))
+
+    def rollback(self, caches: Sequence[DynamicCache], keep: int) -> None:
+        for cache in caches:
+            keep_first(cache, keep)
+
+    # Driving the loops -----------------------------------------------------------------------
 
     def run_loop(self, h: Tensor, cache: DynamicCache) -> Tensor:
         """Run one loop over a block of consecutive tokens with the model's own layer code.

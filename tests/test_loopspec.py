@@ -18,7 +18,7 @@ from specdec.sampling import logits_to_probs, sample
 
 PROMPTS = [[5, 9, 3], [7], [11, 4, 4, 20, 13, 6]]
 NEW_TOKENS = 24
-CONFIGS = [(2, 1), (4, 1), (4, 2)]  # (loops R, draft depth d1)
+CONFIGS = [(2, 1), (4, 1), (4, 2), (4, 3)]  # (loops R, draft depth d1)
 
 
 def chi2_pvalue(observed: torch.Tensor, expected: torch.Tensor, min_expected: float = 5.0) -> float:
@@ -73,12 +73,12 @@ def test_prefill_then_steps_match_the_model(lms, R):
     full = lm.model(ids[None], use_cache=False).logits[0]
     caches = lm.new_caches()
     last = lm.prefill(ids[:5], caches)[-1]
-    assert torch.allclose(lm.readout(last).float(), full[4], atol=1e-5)
+    assert torch.allclose(lm.logits(last).float(), full[4], atol=1e-5)
     for t in range(5, len(ids)):
         h = lm.embed(ids[t : t + 1])[0]
         for r in range(R):
             h = lm.step([h], [t], [r], caches)[0]
-        assert torch.allclose(lm.readout(h).float(), full[t], atol=1e-5)
+        assert torch.allclose(lm.logits(h).float(), full[t], atol=1e-5)
 
 
 @torch.no_grad()
@@ -143,7 +143,7 @@ def test_steps_follow_the_pipeline(lms, R, d1):
         a = out.accepted
         assert len(a) == len(out.tokens) - 1
         assert out.steps == R + sum(d1 if ok else R for ok in a[:-1])
-        assert out.steps <= out.rows <= out.steps * (R // d1)
+        assert out.steps <= out.rows <= out.steps * -(-R // d1)  # at most ceil(R / d1) branches
         verdicts += a
     assert 0 < sum(verdicts) < len(verdicts), "both outcomes should occur on these models"
 
@@ -197,7 +197,7 @@ def test_agreement_script_predicts_greedy_acceptance(lms, R, d1):
     assert [row["agree"][d1 - 1] for row in rows[1:]] == out.accepted
 
 
-@pytest.mark.parametrize("R,d1", [(2, 2), (2, 0), (4, 3), (4, 4)])
+@pytest.mark.parametrize("R,d1", [(2, 2), (2, 0), (4, 4), (4, 5)])
 def test_rejects_bad_draft_depths(lms, R, d1):
     with pytest.raises(ValueError):
         loopspec_generate(lms[R], torch.tensor([5]), max_new_tokens=4, d1=d1)

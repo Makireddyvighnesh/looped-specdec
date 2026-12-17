@@ -71,7 +71,7 @@ def main() -> None:
     ap.add_argument("--user", default=os.environ.get("KAGGLE_USERNAME"), help="your Kaggle username")
     ap.add_argument("--name", required=True, help="short job name, e.g. loop-agreement")
     ap.add_argument("--gpu", default="NvidiaTeslaT4", help="Kaggle machine shape (NvidiaTeslaT4 is GPU T4 x2)")
-    ap.add_argument("--transformers", default="5.19.0", help="version installed on the kernel")
+    ap.add_argument("--transformers", default="5.27.1", help="version installed on the kernel")
     ap.add_argument("--poll", type=int, default=30, help="seconds between status checks")
     ap.add_argument("command", nargs=argparse.REMAINDER, help="-- then the command to run")
     args = ap.parse_args()

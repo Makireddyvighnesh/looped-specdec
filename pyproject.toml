@@ -6,9 +6,10 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
-    # Same versions as the LoopMax repo, so its Ouro code can be imported here later.
     "torch==2.14.1",
-    "transformers==5.19.0",
+    # 5.27.1 runs Inkling-2-Mini (inkling2_loop) and loads its NVFP4/MXFP8 checkpoint.
+    # The Nanbeige remote code works with it too.
+    "transformers==5.27.1",
 ]
 
 [dependency-groups]

@@ -1,5 +1,6 @@
-"""Tiny random models for fast, exact tests: Llama ones (nothing is downloaded) and looped
-Nanbeige ones (the model code, two small Python files, is downloaded once)."""
+"""Tiny random models for fast, exact tests: Llama ones (nothing is downloaded), looped
+Nanbeige ones (the model code, two small Python files, is downloaded once) and looped Inkling
+ones (the model code ships with transformers)."""
 
 from __future__ import annotations
 
@@ -105,6 +106,69 @@ def tiny_nanbeige():
                 layer.self_attn.o_proj.weight.mul_(layer_scale)
                 layer.mlp.down_proj.weight.mul_(layer_scale)
             model.lm_head.weight.mul_(sharpness)
+        return model
+
+    return make
+
+
+@pytest.fixture(scope="session")
+def tiny_inkling():
+    """Factory for tiny random Inkling-2-Mini-type models (transformers' own model code).
+
+    8 layers: a prelude of 2, a core of 4 run `passes` times, and a coda of 2. Each group mixes
+    sliding-window and full-attention layers, and the core holds two blocks, as in the real
+    model. The window is 8 tokens and the logarithmic attention scaling starts at position 3,
+    so short test sequences reach both. Models run in float32: parts of the model code force
+    fp32, so float64 isn't possible.
+
+    Every parameter is redrawn, including those the model initializes to constants (zero
+    queries and convolution taps, unit norms), so that each one matters. The message gates
+    carry what one pass passes to the next. `gate_scale` scales them: 0 makes every pass
+    compute the same thing, so every draft is kept. 0.05 makes early passes agree with the last
+    one on about half the tokens.
+    """
+    from transformers.models.inkling2_loop import Inkling2LoopForCausalLM, Inkling2LoopTextConfig
+
+    def make(*, vocab: int = 32, passes: int = 3, seed: int = 0, gate_scale: float = 0.05):
+        config = Inkling2LoopTextConfig(
+            vocab_size=vocab,
+            unpadded_vocab_size=vocab,
+            hidden_size=32,
+            num_hidden_layers=8,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            head_dim=8,
+            swa_num_attention_heads=4,
+            swa_num_key_value_heads=2,
+            swa_head_dim=8,
+            sliding_window_size=8,
+            d_rel=4,
+            rel_extent=6,
+            log_scaling_n_floor=4,
+            layer_types=["hybrid_sliding", "hybrid"] * 4,
+            moe_intermediate_size=16,
+            n_routed_experts=8,
+            num_experts_per_tok=2,
+            n_layers_per_attn_res_block=2,
+            loop_layer_index_start=2,
+            loop_layer_index_end=6,
+            loop_num_passes=passes,
+            loop_gate_rank=8,
+            max_position_embeddings=256,
+            eos_token_id=None,
+        )
+        torch.manual_seed(seed)
+        model = Inkling2LoopForCausalLM._from_config(config, attn_implementation="eager").float().eval()
+        g = torch.Generator().manual_seed(seed + 1000)
+        with torch.no_grad():
+            for name, p in model.named_parameters():
+                noise = torch.randn(p.shape, generator=g)
+                if name.endswith(("norm.weight", ".scale")):
+                    p.copy_(1 + 0.2 * noise)
+                else:
+                    p.copy_(0.2 * noise)
+                if name.endswith(("message_gate_proj.weight", "forget_gate_proj.weight")):
+                    p.mul_(gate_scale)
         return model
 
     return make
