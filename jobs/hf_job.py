@@ -17,6 +17,7 @@ Needs a token that may run Jobs (the "Jobs" permission of a fine-grained token):
 Usage:
     python jobs/hf_job.py --name inkling --flavor rtx-pro-6000 --timeout 40m \\
         --cmd "python -m bench.loop_agreement --model inkling --out runs/agreement_inkling.json"
+    python jobs/hf_job.py --name inkling --collect <job id>     # fetch a finished job's results again
 """
 
 from __future__ import annotations
@@ -94,7 +95,8 @@ for cmd in {commands!r}:
     dump(seen)
     status = status or code
 stop.set()
-sys.exit(status)
+sys.stdout.flush()
+os._exit(status)  # a plain exit once left the job running (and billed) for minutes
 '''
 
 
@@ -103,7 +105,8 @@ def git(*args: str) -> str:
 
 
 def hf(*args: str, token: str, check: bool = True) -> str:
-    env = {**os.environ, "HF_TOKEN": token, "MSYS_NO_PATHCONV": "1"}
+    # UTF-8, or the CLI dies printing progress bars into a pipe on Windows (cp1252).
+    env = {**os.environ, "HF_TOKEN": token, "MSYS_NO_PATHCONV": "1", "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
     out = subprocess.run(["hf", *args], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
     if check and out.returncode != 0:
         sys.exit(f"hf {' '.join(args[:3])} ... failed:\n{out.stdout}{out.stderr}")
@@ -125,7 +128,8 @@ def extract(log: str, dest: Path) -> list[Path]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--name", required=True, help="short job name, e.g. inkling")
-    ap.add_argument("--cmd", action="append", required=True, help="command to run in the repo root (repeatable)")
+    ap.add_argument("--cmd", action="append", help="command to run in the repo root (repeatable)")
+    ap.add_argument("--collect", metavar="JOB_ID", help="don't launch: fetch this job's log and results")
     ap.add_argument("--flavor", default="rtx-pro-6000")
     ap.add_argument("--timeout", default="40m", help="the job is stopped after this (caps the cost)")
     ap.add_argument("--scheduling-timeout", default="30m", help="give up if no GPU is free by then")
@@ -137,6 +141,11 @@ def main() -> None:
     token = Path(args.token_file).expanduser().read_text().strip() if args.token_file else os.environ.get("HF_TOKEN", "")
     if not token:
         sys.exit("give --token-file or set HF_TOKEN")
+    if args.collect:
+        collect(args.collect, args.name, token)
+        return
+    if not args.cmd:
+        sys.exit("give at least one --cmd")
 
     commit = git("rev-parse", "HEAD")
     git("fetch", "-q", "origin")
@@ -181,13 +190,19 @@ def main() -> None:
         if stage in ("COMPLETED", "ERROR", "CANCELED", "DELETED"):
             break
         time.sleep(args.poll)
+    print(f"job ended: {stage}")
+    collect(job_id, args.name, token)
 
+
+def collect(job_id: str, name: str, token: str) -> None:
     log = hf("jobs", "logs", job_id, token=token, check=False)
-    dest = ROOT / "runs" / "hf" / args.name
+    dest = ROOT / "runs" / "hf" / name
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / "job.log").write_text(re.sub(rf"^{BEGIN}.*?^{END}\n?", "", log, flags=re.M | re.S), encoding="utf-8")
+    # The log without the result blocks, and without progress-bar redraws.
+    text = re.sub(rf"^{BEGIN}.*?^{END}\n?", "", log.replace("\r", "\n"), flags=re.M | re.S)
+    (dest / "job.log").write_text("\n".join(line for line in text.splitlines() if line.strip()) + "\n", encoding="utf-8")
     files = extract(log, dest)
-    print(f"{stage}: {len(files)} result file(s) and the log in {dest}")
+    print(f"{len(files)} result file(s) and the log in {dest}")
     for f in files:
         print("  ", f.relative_to(ROOT))
 

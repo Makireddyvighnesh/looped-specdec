@@ -1,0 +1,262 @@
+$ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+name, memory.total [MiB], driver_version
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB, 620.73.04
+$ pip install -q --root-user-action=ignore --break-system-packages transformers==5.27.1 accelerate
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+spin 0.18 requires click!=8.3.0,<8.4,>=8, but you have click 8.5.1 which is incompatible.
+setup done after 12s
+$ python -m bench.suite --model inkling --agreement "--hf-check --max-new-tokens 96 --deadline-min 9 --out runs/agreement_inkling.json" --speed "--methods hf,plain,loopspec_d1,loopspec_d2,loopspec_seq_d1 --num-prompts 2 --max-new-tokens 96 --deadline-min 9 --out runs/loopspec_inkling.json"
+config.json:   0%|          | 0.00/2.72k [00:00<?, ?B/s][A
+config.json: 100%|██████████| 2.72k/2.72k [00:00<00:00, 20.3MB/s]
+[transformers] Unknown quantization type, got modelopt - supported types are: ['awq', 'bitsandbytes_4bit', 'bitsandbytes_8bit', 'gptq', 'aqlm', 'quanto', 'quark', 'fouroversix', 'fp_quant', 'eetq', 'higgs', 'hqq', 'compressed-tensors', 'fbgemm_fp8', 'torchao', 'bitnet', 'vptq', 'spqr', 'fp8', 'gguf', 'nvfp4', 'mxfp8', 'auto-round', 'mxfp4', 'metal', 'sinq', 'gemma']. Hence, we will skip the quantization. To remove the warning, you can delete the quantization_config attribute in config.json
+model.safetensors.index.json:   0%|          | 0.00/109k [00:00<?, ?B/s][A
+model.safetensors.index.json: 100%|██████████| 109k/109k [00:00<00:00, 11.5MB/s]
+model-00001-of-00001.safetensors: reconstructing file:   0%|          |  0.00B / 19.5GB            [A
+model-00001-of-00001.safetensors: downloading bytes:           |  0.00B            
+model-00001-of-00001.safetensors: reconstructing file:   1%|          |  202MB / 19.5GB, 13.7kB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ▎         |  672MB, 47.0MB/s  
+model-00001-of-00001.safetensors: reconstructing file:  11%|█         | 2.15GB / 19.5GB,  187MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: █▏        | 2.36GB,  201MB/s  
+model-00001-of-00001.safetensors: downloading bytes: ██▏       | 4.31GB,  359MB/s  
+model-00001-of-00001.safetensors: reconstructing file:  22%|██▏       | 4.35GB / 19.5GB,  340MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ███▎      | 6.48GB,  513MB/s  
+model-00001-of-00001.safetensors: reconstructing file:  32%|███▏      | 6.23GB / 19.5GB,  497MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ████▌     | 8.82GB,  670MB/s  
+model-00001-of-00001.safetensors: reconstructing file:  44%|████▍     | 8.64GB / 19.5GB,  645MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: █████▋    | 11.2GB,  815MB/s  
+model-00001-of-00001.safetensors: reconstructing file:  57%|█████▋    | 11.1GB / 19.5GB,  752MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ███████   | 13.7GB,  950MB/s  
+model-00001-of-00001.safetensors: reconstructing file:  71%|███████▏  | 13.9GB / 19.5GB,  929MB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ████████▌ | 16.6GB, 1.10GB/s  
+model-00001-of-00001.safetensors: reconstructing file:  90%|████████▉ | 17.6GB / 19.5GB, 1.15GB/s  [A
+model-00001-of-00001.safetensors: downloading bytes: ██████████| 18.9GB, 1.17GB/s  
+model-00001-of-00001.safetensors: downloading bytes: ██████████| 18.9GB, 1.17GB/s  
+model-00001-of-00001.safetensors: reconstructing file: 100%|██████████| 19.5GB / 19.5GB, 1.24GB/s  
+Loading weights:   0%|          | 0/1115 [00:00<?, ?it/s][A
+Loading weights:   6%|▌         | 65/1115 [00:10<02:54,  6.02it/s][A
+Loading weights:  56%|█████▌    | 621/1115 [00:12<00:07, 64.39it/s][A
+Loading weights: 100%|██████████| 1115/1115 [00:12<00:00, 88.50it/s]
+metadata.json:   0%|          | 0.00/4.13k [00:00<?, ?B/s][A
+metadata.json: 100%|██████████| 4.13k/4.13k [00:00<00:00, 27.3MB/s]
+metadata.json:   0%|          | 0.00/2.01k [00:00<?, ?B/s][A
+metadata.json: 100%|██████████| 2.01k/2.01k [00:00<00:00, 18.8MB/s]
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s][A
+Reconstructing (incomplete total...):   0%|          |  0.00B /   446B            [A
+Reconstructing (incomplete total...):  79%|███████▊  |   446B /   567B            [A
+Reconstructing (incomplete total...):   3%|▎         |   567B / 21.8kB            [A
+Reconstructing (incomplete total...):  95%|█████████▌| 21.8kB / 23.0kB            [A
+Reconstructing (incomplete total...):  81%|████████▏ | 23.0kB / 28.2kB            [A
+Reconstructing (incomplete total...):  92%|█████████▏| 28.2kB / 30.8kB            [A
+Reconstructing (incomplete total...):  73%|███████▎  | 30.8kB / 41.9kB            [A
+Reconstructing (incomplete total...):  99%|█████████▉| 41.9kB / 42.1kB            [A
+Reconstructing (incomplete total...):  96%|█████████▌| 42.1kB / 44.0kB            [A
+Reconstructing (incomplete total...):  93%|█████████▎| 44.0kB / 47.3kB            [A
+Reconstructing (incomplete total...):  96%|█████████▌| 47.3kB / 49.2kB            [A
+Reconstructing (incomplete total...):  95%|█████████▌| 49.2kB / 51.6kB            [A
+Reconstructing (incomplete total...):  83%|████████▎ | 51.6kB / 62.4kB            [A
+Reconstructing (incomplete total...):  89%|████████▉ | 62.4kB / 70.0kB            [A
+Reconstructing (incomplete total...):  91%|█████████ | 70.0kB / 76.7kB            [A
+Reconstructing (incomplete total...):  82%|████████▏ | 76.7kB / 93.4kB            [A
+Reconstructing (incomplete total...):  96%|█████████▌| 93.4kB / 97.6kB            [A
+Reconstructing (incomplete total...):  96%|█████████▋| 97.6kB /  101kB            [A
+Reconstructing (incomplete total...):  73%|███████▎  |  101kB /  139kB            [A
+Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 84.73it/s]
+Download complete: ██████████|  139kB            [A
+Reconstruction complete: 100%|██████████|  139kB /  139kB                         [A
+Download complete: ██████████|  139kB            
+Reconstruction complete: 100%|██████████|  139kB /  139kB            
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s][A
+Reconstructing (incomplete total...):   0%|          |  0.00B /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  0.00B /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 3.52kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 6.12kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 6.79kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 17.1kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 17.3kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 17.6kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 18.4kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 24.3kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 36.3kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 43.7kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 54.8kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 55.3kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 55.4kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 67.0kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 67.1kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 71.0kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          | 89.1kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  103kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  104kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  115kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  120kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  120kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  128kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  152kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  153kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  170kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  176kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  187kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  201kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  237kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  237kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  294kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  357kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  357kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  373kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  480kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  481kB /  743MB            [A
+Reconstructing (incomplete total...):   0%|          |  496kB /  743MB            [A
+Fetching 43 files: 100%|██████████| 43/43 [00:01<00:00, 42.56it/s][A
+Fetching 43 files: 100%|██████████| 43/43 [00:01<00:00, 42.53it/s]
+Downloading bytes: ██████████|  375MB,   ???B/s  [A
+Download complete: ██████████|  375MB,   ???B/s  [A
+Reconstruction complete: 100%|██████████|  743MB /  743MB,   ???B/s               [A
+Reconstruction complete: 100%|██████████|  743MB /  743MB,   ???B/s  
+Download complete: ██████████|  375MB,   ???B/s  
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 21 files:   0%|          | 0/21 [00:00<?, ?it/s][A
+Fetching 21 files: 100%|██████████| 21/21 [00:00<00:00, 2776.37it/s]
+Download complete:           |  0.00B            [A
+Reconstruction complete: |          |  0.00B /  0.00B                         [A
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 43 files:   0%|          | 0/43 [00:00<?, ?it/s][A
+Download complete:           |  0.00B            
+Reconstruction complete: |          |  0.00B /  0.00B            
+Fetching 43 files: 100%|██████████| 43/43 [00:00<00:00, 3092.88it/s]
+Download complete:           |  0.00B            [A
+Reconstruction complete: |          |  0.00B /  0.00B                         [A
+metadata.json:   0%|          | 0.00/928 [00:00<?, ?B/s][A
+metadata.json: 100%|██████████| 928/928 [00:00<00:00, 8.26MB/s]
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s][A
+Reconstructing (incomplete total...):   0%|          |  0.00B /  43.0B            [A
+Reconstructing (incomplete total...):   0%|          |  43.0B / 11.0kB            [A
+Reconstructing (incomplete total...):  84%|████████▍ | 11.0kB / 13.1kB            [A
+Reconstructing (incomplete total...):  54%|█████▍    | 13.1kB / 24.0kB            [A
+Reconstructing (incomplete total...):  95%|█████████▌| 24.0kB / 25.1kB            [A
+Reconstructing (incomplete total...):  91%|█████████ | 25.1kB / 27.6kB            [A
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 101.11it/s]
+Download complete: ██████████| 27.6kB            [A
+Reconstruction complete: 100%|██████████| 27.6kB / 27.6kB                         [A
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 7 files:   0%|          | 0/7 [00:00<?, ?it/s][A
+Fetching 7 files: 100%|██████████| 7/7 [00:00<00:00, 2348.81it/s]
+Download complete:           |  0.00B            [A
+Reconstruction complete: |          |  0.00B /  0.00B                         [A
+Download complete:           |  0.00B            
+Reconstruction complete: |          |  0.00B /  0.00B            
+metadata.json:   0%|          | 0.00/1.16k [00:00<?, ?B/s][A
+metadata.json: 100%|██████████| 1.16k/1.16k [00:00<00:00, 9.87MB/s]
+Downloading bytes:           |  0.00B            [A
+Reconstructing (incomplete total...): |          |  0.00B /  0.00B            [A
+Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s][A
+Reconstructing (incomplete total...):   0%|          |  0.00B / 5.91MB            [A
+Reconstructing (incomplete total...):   0%|          |  0.00B / 5.91MB            [A
+Reconstructing (incomplete total...):   0%|          | 1.56kB / 5.91MB            [A
+Reconstructing (incomplete total...):   0%|          | 3.53kB / 5.92MB            [A
+Reconstructing (incomplete total...):   0%|          | 7.46kB / 5.94MB            [A
+Reconstructing (incomplete total...):   0%|          | 27.1kB / 5.94MB            [A
+Reconstructing (incomplete total...):   0%|          | 27.4kB / 5.95MB            [A
+Fetching 8 files: 100%|██████████| 8/8 [00:00<00:00, 27.59it/s]
+Downloading bytes: ██████████| 1.45MB,   ???B/s  [A
+Download complete: ██████████| 1.45MB,   ???B/s  [A
+Reconstruction complete: 100%|██████████| 5.95MB / 5.95MB,   ???B/s               [A
+generation_config.json:   0%|          | 0.00/98.0 [00:00<?, ?B/s][A
+generation_config.json: 100%|██████████| 98.0/98.0 [00:00<00:00, 876kB/s]
+Download complete:           |  0.00B            
+Reconstruction complete: |          |  0.00B /  0.00B            
+Download complete: ██████████| 27.6kB            
+Reconstruction complete: 100%|██████████| 27.6kB / 27.6kB            
+Download complete: ██████████| 1.45MB,   ???B/s  
+Reconstruction complete: 100%|██████████| 5.95MB / 5.95MB,   ???B/s  
+tokenizer_config.json:   0%|          | 0.00/13.2k [00:00<?, ?B/s][A
+tokenizer_config.json: 100%|██████████| 13.2k/13.2k [00:00<00:00, 71.9MB/s]
+tokenizer.json: reconstructing file:   0%|          |  0.00B / 26.2MB            [A
+tokenizer.json: downloading bytes:           |  0.00B            
+tokenizer.json: downloading bytes: ██████████| 6.48MB,  642kB/s  
+tokenizer.json: downloading bytes: ██████████| 6.48MB,  642kB/s  
+tokenizer.json: reconstructing file: 100%|██████████| 26.2MB / 26.2MB, 2.60MB/s  
+special_tokens_map.json:   0%|          | 0.00/529 [00:00<?, ?B/s][A
+special_tokens_map.json: 100%|██████████| 529/529 [00:00<00:00, 4.49MB/s]
+chat_template.jinja:   0%|          | 0.00/6.87k [00:00<?, ?B/s][A
+chat_template.jinja: 100%|██████████| 6.87k/6.87k [00:00<00:00, 50.0MB/s]
+loaded thinkingmachines/Inkling-2-Mini in 33s
+GPU memory in use: 49.2 GiB
+loaded thinkingmachines/Inkling-2-Mini in 0s: 3 loops
+math     non_thinking   96 tokens  agreement by depth 0.71 0.79  (29s)  hf argmax match 0.979 0.990 1.000
+math     thinking       96 tokens  agreement by depth 0.73 0.78  (21s)  hf argmax match 0.969 0.979 0.990
+code     non_thinking   96 tokens  agreement by depth 0.58 0.59  (21s)  hf argmax match 1.000 0.958 0.990
+code     thinking       96 tokens  agreement by depth 0.81 0.79  (21s)  hf argmax match 0.990 0.979 1.000
+chat     non_thinking   96 tokens  agreement by depth 0.66 0.70  (21s)  hf argmax match 0.958 0.969 0.979
+chat     thinking       96 tokens  agreement by depth 0.54 0.68  (21s)  hf argmax match 0.990 1.000 0.979
+rewrite  non_thinking   96 tokens  agreement by depth 0.71 0.80  (21s)  hf argmax match 0.990 0.990 1.000
+rewrite  thinking       96 tokens  agreement by depth 0.74 0.82  (21s)  hf argmax match 0.969 0.990 0.990
+math     non_thinking   96 tokens  agreement by depth 0.83 0.83  (21s)  hf argmax match 0.990 0.979 1.000
+math     thinking       96 tokens  agreement by depth 0.85 0.82  (21s)  hf argmax match 1.000 0.979 1.000
+code     non_thinking   96 tokens  agreement by depth 0.54 0.62  (21s)  hf argmax match 0.990 0.979 0.979
+code     thinking       96 tokens  agreement by depth 0.76 0.76  (21s)  hf argmax match 1.000 0.990 1.000
+chat     non_thinking   96 tokens  agreement by depth 0.56 0.60  (21s)  hf argmax match 0.969 0.990 0.948
+chat     thinking       96 tokens  agreement by depth 0.55 0.58  (21s)  hf argmax match 0.958 0.979 0.979
+rewrite  non_thinking   96 tokens  agreement by depth 0.65 0.83  (21s)  hf argmax match 0.990 0.979 0.990
+rewrite  thinking       96 tokens  agreement by depth 0.69 0.78  (21s)  hf argmax match 0.979 1.000 0.990
+{
+  "by_loop": {
+    "loop_1_of_3": {
+      "greedy_agreement": 0.6822916666666666,
+      "predicted_gain_bound_greedy": 1.8343949044585985,
+      "expected_acceptance_T0.6": 0.6613416833028224,
+      "expected_acceptance_T1.0": 0.6198449132956894,
+      "greedy_agreement_by_mode": {
+        "thinking": 0.7096354166666666,
+        "non_thinking": 0.6549479166666666
+      },
+      "greedy_agreement_by_category": {
+        "math": 0.78125,
+        "code": 0.6744791666666666,
+        "chat": 0.578125,
+        "rewrite": 0.6953125
+      }
+    },
+    "loop_2_of_3": {
+      "greedy_agreement": 0.7376302083333334,
+      "predicted_gain_bound_greedy": 1.326043165467626,
+      "expected_acceptance_T0.6": 0.7355876195980245,
+      "expected_acceptance_T1.0": 0.7183889441590462,
+      "greedy_agreement_by_mode": {
+        "thinking": 0.7526041666666666,
+        "non_thinking": 0.72265625
+      },
+      "greedy_agreement_by_category": {
+        "math": 0.8072916666666666,
+        "code": 0.6927083333333334,
+        "chat": 0.640625,
+        "rewrite": 0.8098958333333334
+      }
+    }
+  },
+  "hf_argmax_match_by_depth": [
+    0.982421875,
+    0.9830729166666666,
+    0.98828125
+  ]
+}
+saved runs/agreement_inkling.json
+math     non_thinking tok/s: hf    6.7  plain    5.6  loopspec_d1    6.9  loopspec_d2    5.6  loopspec_seq_d1    3.8
+math     thinking     tok/s: hf    6.7  plain    5.6  loopspec_d1    7.1  loopspec_d2    5.7  loopspec_seq_d1    3.9
+code     non_thinking tok/s: hf    6.6  plain    5.6  loopspec_d1    5.9  loopspec_d2    5.3  loopspec_seq_d1    3.5
+code     thinking     tok/s: hf    6.7  plain    5.6  loopspec_d1    7.7  loopspec_d2    5.6  loopspec_seq_d1    4.1
+{'method': 'hf', 'wall_tokens_per_s': 6.654, 'decode_tokens_per_s': nan, 'same_tokens_as_plain': 4}
+{'method': 'plain', 'wall_tokens_per_s': 5.556, 'decode_tokens_per_s': 5.6, 'decode_speedup_vs_plain': 1.0, 'same_tokens_as_plain': 4}
+{'method': 'loopspec_d1', 'wall_tokens_per_s': 6.754, 'decode_tokens_per_s': 6.897, 'decode_speedup_vs_plain': 1.22, 'same_tokens_as_plain': 3, 'acceptance': 0.703, 'gamma': 1.899, 'rows_per_step': 2.428}
+{'method': 'loopspec_d2', 'wall_tokens_per_s': 5.518, 'decode_tokens_per_s': 5.565, 'decode_speedup_vs_plain': 0.993, 'same_tokens_as_plain': 3, 'acceptance': 0.739, 'gamma': 1.329, 'rows_per_step': 1.441}
+{'method': 'loopspec_seq_d1', 'wall_tokens_per_s': 3.796, 'decode_tokens_per_s': 3.819, 'decode_speedup_vs_plain': 0.679, 'same_tokens_as_plain': 4, 'acceptance': 0.705, 'gamma': 1.908, 'rows_per_step': 2.431}
+saved runs/loopspec_inkling.json
+exit 0 after 757s (job time 769s)
